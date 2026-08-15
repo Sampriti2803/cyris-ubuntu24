@@ -1,0 +1,9 @@
+# CyRIS Python dependencies (install into a venv — see SETUP.md).
+# HOST-PREPARE.sh also installs the required system packages (KVM, tcpreplay, etc.).
+paramiko
+pyyaml
+psutil
+scapy
+
+# Only needed for the AWS provider (main/aws_*). Safe to omit for local KVM use.
+boto3

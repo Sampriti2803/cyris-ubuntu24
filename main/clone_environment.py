@@ -117,19 +117,17 @@ class VMClone(object):
             with sftp_client.open(self.create_bridges_file,"a+") as myfile:
                 for instance in clone_host.getInstanceList():
                     for bridge in instance.getBridgeList():
-                        # Write bridge config in /etc/network/interface by calling 01_write_bridge_config.sh
+                        # Write bridge config using ip link commands by calling 01_write_bridge_config.sh
                         myfile.write("sudo -S {0}{3}/vm_clone/create_bridges/01_write_bridge_config.sh {1} {2}\n".format(self.abspath, bridge.getId(), bridge.getAddr(), INSTANTIATION_DIR))
-                        # Call ifup bridge
-                        myfile.write("sudo -S ifup br{0} &\n".format(bridge.getId()))
                 # Wait for creating bridges get done
                 myfile.write("wait\n")
                 myfile.write("echo \" bridges are up\"")
 
-            # Destruct the bridges
+            # Destruct the bridges using ip link
             with sftp_client.open(self.destruction_file, "a+") as myfile:
                 for instance in clone_host.getInstanceList():
                     for bridge in instance.getBridgeList():
-                        myfile.write("sudo ifdown br{0};\n".format(bridge.getId()))
+                        myfile.write("sudo ip link set br{0} down 2>/dev/null; sudo ip link delete br{0} 2>/dev/null;\n".format(bridge.getId()))
 
             # Close the SFTP and SSH sessions
             sftp_client.close()

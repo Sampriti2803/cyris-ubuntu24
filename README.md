@@ -1,4 +1,12 @@
 
+> **Fork notice.** This is a community fork of
+> [cyb3rlab/cyris](https://github.com/cyb3rlab/cyris) (originally by CROND,
+> JAIST), patched to run on **modern Ubuntu (20.04 / 22.04 / 24.04)** with KVM
+> and to be portable (no hardcoded paths). See **[SETUP.md](SETUP.md)** to get
+> started and the commit history for the exact changes. Distributed under the
+> original BSD 3-Clause [LICENSE](LICENSE); not affiliated with or endorsed by
+> JAIST/CROND.
+
 # CyRIS: Cyber Range Instantiation System
 
 CyRIS is a tool for facilitating cybersecurity training by automating

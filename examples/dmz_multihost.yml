@@ -1,0 +1,66 @@
+---
+# 1. HOST SETTINGS
+# Define the physical (or virtual) servers where CyRIS will deploy the range.
+- host_settings:
+  - id: master-server          # Unique ID for the first host
+    mgmt_addr: localhost       # IP used by CyRIS to SSH in and manage the host
+    virbr_addr: 192.168.122.1  # The internal KVM virtual bridge IP (usually standard)
+    account: changeme               # SSH user (must have sudo/root access)
+
+# 2. GUEST SETTINGS
+# Define the templates/VMs that will populate the range.
+- guest_settings:
+  - id: firewall               # The Gateway/Firewall VM
+    basevm_host: master-server # Where the base image is stored
+    basevm_config_file: /var/cyris/images/basevm_fw.xml # <--- USING THE NEW 3-NIC XML
+    basevm_type: kvm
+    
+  - id: webserver
+    basevm_host: master-server
+    basevm_config_file: /var/cyris/images/basevm.xml # Using original 1-NIC XML
+    basevm_type: kvm
+
+  - id: database
+    basevm_host: master-server
+    basevm_config_file: /var/cyris/images/basevm.xml # Using original 1-NIC XML
+    basevm_type: kvm
+
+# 3. CLONE SETTINGS & TOPOLOGY
+# Define how to instantiate the guests and connect them.
+- clone_settings:
+  - range_id: 500             # Unique ID for this deployment
+    
+    # DISTRIBUTE TO MULTIPLE HOSTS
+    hosts: 
+    - host_id: master-server               # Deploy independent copies to BOTH hosts
+      instance_number: 1                   # 1 instance per host (Total = 2 instances)
+      
+      # DEFINE GUESTS FOR THIS INSTANCE
+      guests:
+      - guest_id: firewall
+        number: 1
+        entry_point: yes      # This VM is accessible from outside
+      - guest_id: webserver
+        number: 1
+      - guest_id: database
+        number: 1
+
+      # CUSTOM NETWORK TOPOLOGY
+      topology:
+      - type: custom
+        networks:
+        
+        # Network 1: External Zone (The "Internet" side)
+        - name: external_zone
+          members: firewall.eth0        # Connected to Firewall's 1st interface
+          gateway: firewall.eth0        # This network uses the Firewall as gateway
+        
+        # Network 2: DMZ (Where the Web Server lives)
+        - name: dmz_net
+          members: firewall.eth1, webserver.eth0  # Firewall (2nd IF) <-> WebServer
+          gateway: firewall.eth1
+        
+        # Network 3: Internal (Where the DB lives)
+        - name: secure_net
+          members: firewall.eth2, database.eth0   # Firewall (3rd IF) <-> Database
+          gateway: firewall.eth2

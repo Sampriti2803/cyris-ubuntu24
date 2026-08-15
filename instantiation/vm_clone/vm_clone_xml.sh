@@ -27,6 +27,9 @@ then
 fi
 
 echo "** Create disk image '${VM_ID}_img' for the cloned VM"
+# Ensure base image is readable by libvirt
+sudo chown libvirt-qemu: ${ABSPATH}${IMAGE_NAME} 2>/dev/null || true
+sudo chmod -R o+rx ${ABSPATH} 2>/dev/null || true
 # Create overlay image from base image
 qemu-img create -b ${ABSPATH}${IMAGE_NAME} -F qcow2 -f qcow2 ${ABSPATH}images/${VM_ID}_img
 sudo chown libvirt-qemu: ${ABSPATH}images/${VM_ID}_img
@@ -95,10 +98,10 @@ echo "  </devices>" >> ${ABSPATH}images/${VM_ID}_config.xml;
 echo "</domain>" >> ${ABSPATH}images/${VM_ID}_config.xml;
 
 echo "** Define the cloned VM using config file '${VM_ID}_config.xml'"
-virsh define ${ABSPATH}images/${VM_ID}_config.xml
+sudo virsh define ${ABSPATH}images/${VM_ID}_config.xml
 
 echo "** Start the cloned VM '${VM_ID}'"
 sleep 1
-virsh start ${VM_ID}
+sudo virsh start ${VM_ID}
 
 echo -e "* Exit VM cloning script 'vm_clone_xml.sh'\n"

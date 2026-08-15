@@ -3,12 +3,13 @@
   - id: host_1
     mgmt_addr: localhost
     virbr_addr: 192.168.122.1
-    account: cyuser
+    account: changeme          # <-- your KVM host login account
 
 - guest_settings:
   - id: desktop
     basevm_host: host_1
-    basevm_config_file: /home/cyuser/images/basevm.xml
+    # <-- path to your base VM's libvirt XML (matches CYRIS_BASE_IMAGE_DIR in .env)
+    basevm_config_file: /var/cyris/images/basevm.xml
     basevm_type: kvm
 
 - clone_settings:

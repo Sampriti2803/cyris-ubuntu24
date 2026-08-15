@@ -19,9 +19,9 @@ class myThread (threading.Thread):
     def run(self):
         print("Starting ", self.name)
         if(self.threadID != 5):
-            self.assign_number = int(number)/5
+            self.assign_number = int(number)//5
         else:
-            self.assign_number = int(number) - (int(number)/5)*4
+            self.assign_number = int(number) - (int(number)//5)*4
 
         for i in range(0, self.assign_number):
             try:

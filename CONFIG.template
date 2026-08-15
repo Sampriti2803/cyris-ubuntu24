@@ -1,0 +1,18 @@
+[config]
+
+# GENERATED FILE NOTICE
+# Do not edit CONFIG directly — it is generated from CONFIG.template by
+# ./setup.sh and is git-ignored. Change values in .env (or the env) and re-run
+# ./setup.sh instead.
+
+# The absolute path of the top CyRIS directory (trailing slash required).
+cyris_path = @CYRIS_PATH@
+
+# The absolute path where cyber ranges are to be instantiated (trailing slash).
+cyber_range_dir = @CYBER_RANGE_DIR@
+
+# Information regarding the gateway (used only if gw_mode is "on").
+gw_mode = @GW_MODE@
+#gw_account = gw_user
+#gw_mgmt_addr = gw_hostname
+#gw_inside_addr = 172.16.1.1

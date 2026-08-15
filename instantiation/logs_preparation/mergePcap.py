@@ -61,7 +61,7 @@ class PcapCreation():
         # shift time of noise pcap file
         command = "editcap -t {0} {1} {2}noise.pcap;\n".format(time1-time2, noise_file, CR_DIR)
         # merge pcap files
-        command += "mergecap {0}noise.pcap {0}attack.pcap -w {0}{1};\n".format(CR_DIR, FILE_NAME)
+        command += "mergecap -F libpcap {0}noise.pcap {0}attack.pcap -w {0}{1};\n".format(CR_DIR, FILE_NAME)
         # clean folder 
         command += "rm -f {0}noise.pcap; rm -f {0}attack.*; \n".format(CR_DIR)
         os.system(command)
