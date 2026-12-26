@@ -48,35 +48,43 @@ python3 -m venv .venv
 
 (`.venv/` is git-ignored — every clone builds its own.)
 
-## 4. Obtain the base VM (distributed separately — NOT in this repo)
+## 4. Get the base VM
 
-CyRIS clones every range VM from a **base VM**: a large qcow2 disk plus a small
-libvirt XML. These are **~3 GB each** and are intentionally **not** committed to
-git (see "Why the base VM is not in the repo" below). Get them from whoever set
-up the base image (shared drive / scp / university storage).
+CyRIS clones every range VM from a **base VM**: a qcow2 disk (about 3 GB) and a small libvirt
+domain XML beside it. Neither is in this repository (see "Why the base VM is not in the repo").
+There are two public ways to get one.
 
-You need two files per base VM, e.g.:
-
-- `basevm`      — the qcow2 disk image (~3 GB)
-- `basevm.xml`  — the libvirt domain XML that references `basevm`
-
-Place them in a directory of your choice, then **fix the disk path inside the
-XML** (it was written on the original machine):
+**With AutoRange (recommended).** AutoRange's `deployment/base_images/build_centos7_basevm.sh`
+builds the base VM AutoRange's own runs use. It downloads CyRIS 1.2's sample image (below),
+checks its checksum, and makes AutoRange's changes to it: package sources moved to CentOS's
+vault, since CentOS 7's mirrors have closed; IPv4-only yum; a default route at boot; and what an
+`lldpd` install and removal left behind. It needs internet and `virt-customize` (libguestfs
+tools). In the AutoRange checkout, with `CYRIS_BASE_IMAGE_DIR` set in `.env`:
 
 ```bash
-mkdir -p /var/cyris/images
-mv basevm basevm.xml /var/cyris/images/
-
-# Point the XML's <source file='...'/> at your actual disk location:
-sed -i "s|<source file='.*/basevm'|<source file='/var/cyris/images/basevm'|" \
-  /var/cyris/images/basevm.xml
-
-# Optional: register it with libvirt
-virsh define /var/cyris/images/basevm.xml
+deployment/base_images/build_centos7_basevm.sh
 ```
 
-> If you also received `basevm_fw` / `basevm_fw.xml` (the 3-NIC firewall variant),
-> repeat the same steps for those.
+It writes `basevm` and `basevm.xml` into `CYRIS_BASE_IMAGE_DIR`, the XML already pointing at
+the disk. AutoRange's router, firewall and switch images are then built from it by the other
+scripts in that folder.
+
+**CyRIS on its own.** Upstream CyRIS publishes its sample base VM (CentOS 7, command line only)
+as a release file. Release 1.2 is the one AutoRange starts from:
+
+```bash
+mkdir -p /var/cyris/images && cd /var/cyris/images
+curl -fLO https://github.com/crond-jaist/cyris/releases/download/1.2/basevm.tgz
+echo "c28d92762e45f24a9fb70cc5a61a33ca63b7413e43db91315db5dc2556c18415  basevm.tgz" | sha256sum -c -
+tar xzf basevm.tgz basevm basevm.xml
+
+# The XML names the disk where CyRIS's authors kept it; point it at yours:
+sed -i "s|<source file='.*/basevm'|<source file='/var/cyris/images/basevm'|" basevm.xml
+```
+
+> CentOS 7 reached its end of life on 30 June 2024. Before yum can install anything inside this
+> image, its repositories must point at `vault.centos.org`; AutoRange's script does that.
+> CyRIS release 1.3 (github.com/cyb3rlab/cyris) ships a newer, different disk.
 
 ## 5. Configure and generate CONFIG
 
@@ -125,9 +133,8 @@ The base VM disks are multi-gigabyte binaries. Committing them would:
 - blow past GitHub's 100 MB per-file hard limit (push would be rejected), and
 - bloat every clone by several GB.
 
-So distribute them **out of band** and place them per `.env`. If you really want
-them versioned, use **Git LFS** on a host that allows large LFS quota — but for a
-base VM, separate distribution is simpler and standard.
+So the base VM comes from CyRIS's own release (section 4), checked by its SHA-256, and is
+placed where `.env` says.
 
 ## What is git-ignored (regenerated locally, never pushed)
 
